@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Task;
 
 class TaskController extends Controller
 {
@@ -25,27 +26,33 @@ class TaskController extends Controller
     }
     public function destroy($id)
     {
-        DB::table('tasks')->where('id', $id)->delete();
-
+        $task = Task::find($id);
+    
+        $task->delete();
+    
         return redirect()->back();
-
     }
+
     public function edit($id)
-    {
-        $task = DB::table('tasks')->where('id', $id)->first();
+{
+    $task = Task::find($id);
 
-        $tasks = DB::table('tasks')->get();
+    $tasks = Task::all();
 
-        return view('tasks', compact('task', 'tasks'));
+    return view('tasks', compact('task', 'tasks'));
+}
+public function update()
+{
+    $id = $_POST['id'];
 
-    }
-    public function update()
-    {
-        $id=$_POST['id'];
-        DB::table('tasks')->where('id','=',$id)->update(['name' => $_POST['name']]);
+    $task = Task::find($id);
 
-           return redirect('tasks');
-    }
+    $task->name = $_POST['name'];
+
+    $task->save();
+
+    return redirect('tasks');
+}
 
 
 }
